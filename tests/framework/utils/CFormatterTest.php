@@ -176,4 +176,12 @@ class CFormatterTest extends CTestCase
 			array('10000.005',2,'D','T','10T000D01'),
 		);
 	}
+
+	public function testFormatEmail()
+	{
+		$formatter = new CFormatter();
+
+		$this->assertEquals('<a href="mailto:test@example.com">test@example.com</a>',$formatter->formatEmail('test@example.com'));
+		$this->assertEquals('<a href="mailto:&quot;Test&quot; &lt;test@example.com&gt;">&quot;Test&quot; &lt;test@example.com&gt;</a>',$formatter->formatEmail('"Test" <test@example.com>'));
+	}
 }
