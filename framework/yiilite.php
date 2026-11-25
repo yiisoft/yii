@@ -2612,9 +2612,13 @@ class CHttpRequest extends CApplicationComponent
 	public function getRequestType()
 	{
 		if(isset($_POST['_method']))
-			return strtoupper($_POST['_method']);
+			$override=strtoupper($_POST['_method']);
 		elseif(isset($_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE']))
-			return strtoupper($_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE']);
+			$override=strtoupper($_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE']);
+		// Never allow to downgrade request from WRITE methods (POST, PATCH, DELETE, etc)
+		// to read methods (GET, HEAD, OPTIONS) for security reasons.
+		if(isset($override) && !in_array($override,array('GET','HEAD','OPTIONS'),true))
+			return $override;
 		return strtoupper(isset($_SERVER['REQUEST_METHOD'])?$_SERVER['REQUEST_METHOD']:'GET');
 	}
 	public function getIsPostRequest()
