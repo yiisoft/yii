@@ -107,7 +107,10 @@ class CJuiDatePicker extends CJuiInputWidget
 			echo CHtml::tag('div',$this->htmlOptions,'');
 		}
 
-		$options=CJavaScript::encode($this->options);
+		$options=$this->options;
+		if(isset($options['defaultDate']))
+			$options['defaultDate']=$this->encodeLiteral($options['defaultDate']);
+		$options=CJavaScript::encode($options);
 		$js = "jQuery('#{$id}').datepicker($options);";
 
 		if($this->language!='' && $this->language!='en')

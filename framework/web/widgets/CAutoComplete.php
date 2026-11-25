@@ -235,7 +235,7 @@ class CAutoComplete extends CInputWidget
 		$cs=Yii::app()->getClientScript();
 		$cs->registerCoreScript('autocomplete');
 		if($this->data!==null)
-			$data=CJavaScript::encode($this->data);
+			$data=CJavaScript::encode($this->data,true);
 		else
 		{
 			$url=CHtml::normalizeUrl($this->url);
