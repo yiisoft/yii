@@ -174,30 +174,17 @@ class CWebService extends CComponent
 			else
 				$provider=$this->provider;
 
-			if(method_exists($server,'setObject'))
-			{
-				if (is_array($this->generatorConfig) && isset($this->generatorConfig['bindingStyle'])
-					&& $this->generatorConfig['bindingStyle']==='document')
-				{
-					$server->setObject(new CDocumentSoapObjectWrapper($provider));
-				}
-				else
-				{
-					$server->setObject($provider);
-				}
-			}
+			$allowedMethods=$this->getAllowedMethods($provider);
+			if (is_array($this->generatorConfig) && isset($this->generatorConfig['bindingStyle'])
+				&& $this->generatorConfig['bindingStyle']==='document')
+				$wrapperClass='CDocumentSoapObjectWrapper';
 			else
-			{
-				if (is_array($this->generatorConfig) && isset($this->generatorConfig['bindingStyle'])
-					&& $this->generatorConfig['bindingStyle']==='document')
-				{
-					$server->setClass('CDocumentSoapObjectWrapper',$provider);
-				}
-				else
-				{
-					$server->setClass('CSoapObjectWrapper',$provider);
-				}
-			}
+				$wrapperClass='CSoapObjectWrapper';
+
+			if(method_exists($server,'setObject'))
+				$server->setObject(new $wrapperClass($provider,$allowedMethods));
+			else
+				$server->setClass($wrapperClass,$provider,$allowedMethods);
 
 			if($provider instanceof IWebServiceProvider)
 			{
@@ -243,12 +230,49 @@ class CWebService extends CComponent
 				$request=$HTTP_RAW_POST_DATA;
 			else
 				$request=file_get_contents('php://input');
-			if(preg_match('/<.*?:Body[^>]*>\s*<.*?:(\w+)/mi',$request,$matches))
-				$this->_method=$matches[1];
-			else
-				$this->_method='';
+			$this->_method=$this->extractMethodName($request);
 		}
 		return $this->_method;
+	}
+
+	/**
+	 * Returns the name of the first element in the SOAP Body, which should be the operation SoapServer invokes.
+	 * @param string $request the raw SOAP request
+	 * @return string the operation name, or '' if there is none
+	 */
+	protected function extractMethodName($request)
+	{
+		$dom=new DOMDocument();
+		if($request=='' || !@$dom->loadXML($request,LIBXML_NONET))
+			return '';
+		$xpath=new DOMXPath($dom);
+		$nodes=$xpath->query('/*[local-name()="Envelope"]/*[local-name()="Body"]/*[1]');
+		return $nodes->length>0 ? $nodes->item(0)->localName : '';
+	}
+
+	/**
+	 * Returns the provider methods SoapServer may invoke for the current request:
+	 * the requested operation and the handlers of the SOAP headers declared with the
+	 * '@header' tag on any operation of the provider (see {@link CWsdlGenerator}).
+	 * Any other method is refused, also when SoapServer reads the request differently
+	 * than {@link getMethodName()}.
+	 * @param object $provider the service provider
+	 * @return array the method names
+	 */
+	protected function getAllowedMethods($provider)
+	{
+		$operation=$this->getMethodName();
+
+		$headerMethods=array();
+		$reflection=new ReflectionClass($provider);
+		foreach($reflection->getMethods(ReflectionMethod::IS_PUBLIC) as $method)
+		{
+			$comment=$method->getDocComment();
+			if(strpos($comment,'@soap')!==false && preg_match_all('/^\s*\**\s*@header\s+([\w\.]+)/im',$comment,$matches))
+				$headerMethods=array_merge($headerMethods,$matches[1]);
+		}
+
+		return array_merge(array($operation),$headerMethods);
 	}
 
 	/**
@@ -278,7 +302,7 @@ class CWebService extends CComponent
 
 
 /**
- * CSoapObjectWrapper is a wrapper class internally used when SoapServer::setObject() is not defined.
+ * CSoapObjectWrapper is a wrapper class internally used to dispatch RPC style calls to the service provider.
  *
  * @author Qiang Xue <qiang.xue@gmail.com>
  * @package system.web.services
@@ -289,14 +313,23 @@ class CSoapObjectWrapper
 	 * @var object the service provider
 	 */
 	public $object=null;
+	/**
+	 * @var array the methods SoapServer is allowed to dispatch
+	 */
+	public $allowedMethods=array();
 
 	/**
 	 * Constructor.
 	 * @param object $object the service provider
+	 * @param array $allowedMethods the methods that may be invoked
 	 */
-	public function __construct($object)
+	public function __construct($object,$allowedMethods=array())
 	{
+		// SoapServer can invoke the constructor through a SOAP header block named "__construct".
+		if($this->object!==null)
+			throw new CException(Yii::t('yii','Web service operation "{name}" is not allowed.',array('{name}'=>'__construct')));
 		$this->object=$object;
+		$this->allowedMethods=$allowedMethods;
 	}
 
 	/**
@@ -308,6 +341,8 @@ class CSoapObjectWrapper
 	 */
 	public function __call($name,$arguments)
 	{
+		if(!in_array($name,$this->allowedMethods,true))
+			throw new CException(Yii::t('yii','Web service operation "{name}" is not allowed.',array('{name}'=>$name)));
 		return call_user_func_array(array($this->object,$name),$arguments);
 	}
 }
@@ -325,14 +360,23 @@ class CDocumentSoapObjectWrapper
 	 * @var object the service provider
 	 */
 	public $object=null;
+	/**
+	 * @var array the methods SoapServer is allowed to dispatch
+	 */
+	public $allowedMethods=array();
 
 	/**
 	 * Constructor.
 	 * @param object $object the service provider
+	 * @param array $allowedMethods the methods that may be invoked
 	 */
-	public function __construct($object)
+	public function __construct($object,$allowedMethods=array())
 	{
+		// SoapServer can invoke the constructor through a SOAP header block named "__construct".
+		if($this->object!==null)
+			throw new CException(Yii::t('yii','Web service operation "{name}" is not allowed.',array('{name}'=>'__construct')));
 		$this->object=$object;
+		$this->allowedMethods=$allowedMethods;
 	}
 
 	/**
@@ -344,6 +388,8 @@ class CDocumentSoapObjectWrapper
 	 */
 	public function __call($name,$arguments)
 	{
+		if(!in_array($name,$this->allowedMethods,true))
+			throw new CException(Yii::t('yii','Web service operation "{name}" is not allowed.',array('{name}'=>$name)));
 		if (is_array($arguments) && isset($arguments[0]))
 		{
 			$result = call_user_func_array(array($this->object, $name), (array)$arguments[0]);

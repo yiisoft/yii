@@ -40,6 +40,9 @@ Upgrading from v1.1.32
 
   The same applies to entries of the autocomplete `source` and `data` arrays.
 
+- CWebService now only invokes the operation requested in the SOAP Body and the handlers declared
+  with the '@header' tag on the provider's operations. Other requests fail with a SOAP fault.
+
 Upgrading from v1.1.31
 ----------------------
 
