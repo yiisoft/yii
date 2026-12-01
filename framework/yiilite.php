@@ -41,7 +41,7 @@ class YiiBase
 	private static $_logger;
 	public static function getVersion()
 	{
-		return '1.1.33';
+		return '1.1.34-dev';
 	}
 	public static function createWebApplication($config=null)
 	{
