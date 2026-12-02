@@ -81,7 +81,7 @@ class CEmailValidatorTest extends CTestCase
 	public function testMxPortDomainWithNoMXRecord()
 	{
 		if (getenv('TRAVIS')==='true' || getenv('GITHUB_ACTIONS')==='true')
-			$this->markTestSkipped('MX connections are disabled in travis.');
+			$this->markTestSkipped('MX connections are not reliable in CI.');
 
 		$emailValidator = new CEmailValidator();
 		$emailValidator->checkPort = true;
@@ -91,8 +91,8 @@ class CEmailValidatorTest extends CTestCase
 
 	public function testMxPortDomainWithMXRecord()
 	{
-		if (getenv('TRAVIS')==='true')
-			$this->markTestSkipped('MX connections are disabled in travis.');
+		if (getenv('TRAVIS')==='true' || getenv('GITHUB_ACTIONS')==='true')
+			$this->markTestSkipped('MX connections are not reliable in CI.');
 
 		$emailValidator = new CEmailValidator();
 		$emailValidator->checkPort = true;
