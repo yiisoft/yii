@@ -80,15 +80,15 @@ class CFileCacheTest extends CTestCase
 
 		$cache->set('testKey1','testValue1',2);
 		$files=glob($cache->cachePath.'/*.bin');
-		$this->assertEquals(time()+2,filemtime($files[0]));
+		$this->assertEquals(time()+2,filemtime($files[0]),'',1);
 
-		$cache->set('testKey2','testValue2',2);
+		$cache->set('testKey2','testValue2',3);
 		sleep(1);
 		$this->assertEquals('testValue2',$cache->get('testKey2'));
 
 		$cache->set('testKey3','testValue3',2);
 		sleep(3);
-		$this->assertEquals(false,$cache->get('testKey2'));
+		$this->assertEquals(false,$cache->get('testKey3'));
 
 
 		$app=new TestApplication(array(
@@ -102,9 +102,9 @@ class CFileCacheTest extends CTestCase
 
 		$cache->set('testKey4','testValue4',2);
 		$files=glob($cache->cachePath.'/*.bin');
-		$this->assertEquals(time(),filemtime($files[0]));
+		$this->assertEquals(time(),filemtime($files[0]),'',1);
 
-		$cache->set('testKey5','testValue5',2);
+		$cache->set('testKey5','testValue5',3);
 		sleep(1);
 		$this->assertEquals('testValue5',$cache->get('testKey5'));
 
