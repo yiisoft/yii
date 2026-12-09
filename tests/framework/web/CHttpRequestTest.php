@@ -2,6 +2,21 @@
 
 class CHttpRequestTest extends CTestCase
 {
+	protected $serverBefore;
+	protected $postBefore;
+
+	public function setUp()
+	{
+		$this->serverBefore=$_SERVER;
+		$this->postBefore=$_POST;
+	}
+
+	public function tearDown()
+	{
+		$_SERVER=$this->serverBefore;
+		$_POST=$this->postBefore;
+	}
+
 	/**
 	 * @covers CHttpRequest::parseAcceptHeader
 	 * @dataProvider acceptHeaderDataProvider
@@ -268,6 +283,52 @@ class CHttpRequestTest extends CTestCase
 				0,
 				'Comparing equal type, subType, q and number of params did not return equality',
 			),
+		);
+	}
+
+	/**
+	 * @covers CHttpRequest::getRequestType
+	 * @dataProvider requestTypeDataProvider
+	 */
+	public function testRequestTypeCanNotBeDowngraded($requestMethod,$methodParam,$methodHeader,$expected)
+	{
+		$_SERVER['REQUEST_METHOD']=$requestMethod;
+		if($methodParam!==null)
+			$_POST['_method']=$methodParam;
+		if($methodHeader!==null)
+			$_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE']=$methodHeader;
+
+		$request=new CHttpRequest();
+		$this->assertEquals($expected,$request->getRequestType());
+	}
+
+	public function requestTypeDataProvider()
+	{
+		return array(
+			array('GET',null,null,'GET'),
+			array('POST',null,null,'POST'),
+
+			array('POST','GET',null,'POST'),
+			array('POST','get',null,'POST'),
+			array('POST','HEAD',null,'POST'),
+			array('POST','OPTIONS',null,'POST'),
+			array('POST','PUT',null,'PUT'),
+			array('POST','PATCH',null,'PATCH'),
+			array('POST','DELETE',null,'DELETE'),
+			array('POST','CUSTOM',null,'CUSTOM'),
+
+			array('POST',null,'GET','POST'),
+			array('POST',null,'get','POST'),
+			array('POST',null,'HEAD','POST'),
+			array('POST',null,'OPTIONS','POST'),
+			array('POST',null,'PUT','PUT'),
+			array('POST',null,'PATCH','PATCH'),
+			array('POST',null,'DELETE','DELETE'),
+			array('POST',null,'CUSTOM','CUSTOM'),
+
+			array('POST','PUT','DELETE','PUT'),
+			array('POST','PUT','GET','PUT'),
+			array('POST','GET','DELETE','POST'),
 		);
 	}
 }

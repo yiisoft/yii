@@ -77,4 +77,16 @@ abstract class CJuiInputWidget extends CJuiWidget
 	{
 		return $this->model instanceof CModel && $this->attribute!==null;
 	}
+
+	/**
+	 * Encodes a value that may originate from user input as a JavaScript literal.
+	 * The wrapper keeps it as is when the options array is encoded with 'js:' allowed.
+	 * @param mixed $value the value to be encoded
+	 * @return CJavaScriptExpression the encoded value
+	 * @since 1.1.33
+	 */
+	protected function encodeLiteral($value)
+	{
+		return new CJavaScriptExpression(CJavaScript::encode($value,true));
+	}
 }

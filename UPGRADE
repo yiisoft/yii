@@ -18,7 +18,7 @@ General upgrade instructions
   issues to Yii issue tracker.
 
 
-Upgrading from v1.1.32
+Upgrading from v1.1.33
 ----------------------
 
 - If you cache Gettext PO translations with `CGettextMessageSource`
@@ -26,6 +26,31 @@ Upgrading from v1.1.32
   translations after upgrading so they are read with the corrected
   parser. Restart any long-running workers that keep translations in
   memory.
+
+Upgrading from v1.1.32
+----------------------
+
+- Strings starting with `js:` are no longer treated as JavaScript code in the following widget values. They are
+  now always encoded as string literals:
+
+  - `CJuiAutoComplete::$source` when it is an array, and `CAutoComplete::$data`;
+  - the `defaultDate` option of `CJuiDatePicker`, including one set directly in `options`;
+  - the `value` and `values` options of `CJuiSliderInput`, including ones set directly in `options`.
+
+  If you deliberately pass JavaScript code there, wrap it in `CJavaScriptExpression` instead of using the `js:` prefix:
+
+      $this->widget('zii.widgets.jui.CJuiDatePicker', array(
+          'name' => 'date',
+          'options' => array(
+              // before: 'defaultDate' => 'js:new Date(2020, 0, 1)',
+              'defaultDate' => new CJavaScriptExpression('new Date(2020, 0, 1)'),
+          ),
+      ));
+
+  The same applies to entries of the autocomplete `source` and `data` arrays.
+
+- CWebService now only invokes the operation requested in the SOAP Body and the handlers declared
+  with the '@header' tag on the provider's operations. Other requests fail with a SOAP fault.
 
 Upgrading from v1.1.31
 ----------------------

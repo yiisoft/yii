@@ -88,6 +88,8 @@ class CJuiAutoComplete extends CJuiInputWidget
 
 		if($this->sourceUrl!==null)
 			$this->options['source']=CHtml::normalizeUrl($this->sourceUrl);
+		elseif(is_array($this->source))
+			$this->options['source']=$this->encodeLiteral($this->source);
 		else
 			$this->options['source']=$this->source;
 

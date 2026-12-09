@@ -162,7 +162,12 @@ class CJuiSliderInput extends CJuiInputWidget
 			? new CJavaScriptExpression("function(e,ui){ v=ui.values; jQuery('#{$idHidden}').val(v[0]); jQuery('#{$idHidden}{$this->maxIdSuffix}').val(v[1]); }")
 			: new CJavaScriptExpression("function(event, ui) { jQuery('#{$idHidden}').val(ui.value); }");
 
-		$options=CJavaScript::encode($this->options);
+		$options=$this->options;
+		if(isset($options['value']))
+			$options['value']=$this->encodeLiteral($options['value']);
+		if(isset($options['values']))
+			$options['values']=$this->encodeLiteral($options['values']);
+		$options=CJavaScript::encode($options);
 		Yii::app()->getClientScript()->registerScript(__CLASS__.'#'.$id,"jQuery('#{$id}_slider').slider($options);");
 	}
 }

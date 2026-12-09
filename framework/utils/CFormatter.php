@@ -258,7 +258,7 @@ class CFormatter extends CApplicationComponent
 	 */
 	public function formatEmail($value)
 	{
-		return CHtml::mailto($value);
+		return CHtml::mailto(CHtml::encode($value),$value);
 	}
 
 	/**

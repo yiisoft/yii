@@ -18,14 +18,22 @@ class CAutoCompleteTest extends CTestCase
 		$this->assertTrue(mb_strpos($out,$expected, 0, Yii::app()->charset)!==false, "Unexpected JavaScript (wrap): ".$out);
 	}
 
-	private function getWidgetScript($callback)
+	public function testDataEncoding()
+	{
+		$expected = "legacyautocomplete(['js\\x3Aalert\\x281\\x29']";
+
+		$out=$this->getWidgetScript('function() { /* callback */ }', array('js:alert(1)'));
+		$this->assertTrue(mb_strpos($out,$expected, 0, Yii::app()->charset)!==false, "Unexpected JavaScript (data): ".$out);
+	}
+
+	private function getWidgetScript($callback, $data = array(1, 2, 3))
 	{
 		Yii::app()->clientScript->scripts = array();
 		ob_start();
 		$widget = new CAutoComplete(null);
 		$widget->name = 'test';
 		$widget->highlight = $callback;
-		$widget->data = array(1, 2, 3);
+		$widget->data = $data;
 		$widget->init();
 		$widget->run();
 		$out = '';
