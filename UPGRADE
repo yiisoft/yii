@@ -21,7 +21,11 @@ General upgrade instructions
 Upgrading from v1.1.33
 ----------------------
 
-No significant changes were made.
+- If you cache Gettext PO translations with `CGettextMessageSource`
+  (`useMoFile` is false and caching is enabled), clear the cached PO
+  translations after upgrading so they are read with the corrected
+  parser. Restart any long-running workers that keep translations in
+  memory.
 
 Upgrading from v1.1.32
 ----------------------
