@@ -13,8 +13,8 @@ return array (
   'version' => '8245',
   'numberSymbols' => 
   array (
-    'decimal' => ',',
-    'group' => '.',
+    'decimal' => '.',
+    'group' => ',',
     'list' => ';',
     'percentSign' => '%',
     'plusSign' => '+',
