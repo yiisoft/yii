@@ -187,14 +187,14 @@ class CLogger extends CComponent
 		$ret=empty($this->_categories);
 		foreach($this->_categories as $category)
 		{
-			if($cat===$category || (($c=rtrim($category,'.*'))!==$category && strpos($cat,$c)===0))
+			if($cat===$category || (($c=rtrim($category,'.*'))!==$category && ($c==='' || strpos($cat,$c)===0)))
 				$ret=true;
 		}
 		if($ret)
 		{
 			foreach($this->_except as $category)
 			{
-				if($cat===$category || (($c=rtrim($category,'.*'))!==$category && strpos($cat,$c)===0))
+				if($cat===$category || (($c=rtrim($category,'.*'))!==$category && ($c==='' || strpos($cat,$c)===0)))
 					$ret=false;
 			}
 		}
